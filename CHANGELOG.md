@@ -3,6 +3,17 @@
 Notable changes per released version, newest first. Versions before 10.2.13 are not documented here —
 the Git history is the source for those.
 
+## 10.3.3
+
+### Security
+
+* **`Eshava.Storm` is raised to 1.1.1**, which brings `Microsoft.Data.SqlClient` 7.1.2 and with it the patched
+  `System.Security.Cryptography.Pkcs` and `Microsoft.Bcl.Cryptography` — 8.0.2 on .NET 8, 9.0.21 on .NET 9 and
+  .NET 10. The direct references to `System.Security.Cryptography.Pkcs` added in 10.3.2 are removed again,
+  since the dependency chain no longer resolves an affected version.
+* **`Microsoft.Extensions.Logging.Abstractions` on .NET 9 is raised to 9.0.21**, the version `Microsoft.Data.SqlClient`
+  7.1.2 requires there.
+
 ## 10.3.2
 
 ### Security
