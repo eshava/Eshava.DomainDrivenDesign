@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -32,6 +33,8 @@ namespace Eshava.DomainDrivenDesign.Application.PartialPut
 			{ typeof(double), element => element.GetDouble() },
 			{ typeof(bool), element => element.GetBoolean() },
 			{ typeof(DateTime), element => element.GetDateTime() },
+			{ typeof(DateOnly), element => DateOnly.Parse(element.GetString(), CultureInfo.InvariantCulture) },
+			{ typeof(TimeOnly), element => TimeOnly.Parse(element.GetString(), CultureInfo.InvariantCulture) },
 			{ typeof(string), element => element.GetString() },
 			{ typeof(Guid), element => element.GetGuid() },
 			{ typeof(float), element => element.GetSingle() },
@@ -192,7 +195,9 @@ namespace Eshava.DomainDrivenDesign.Application.PartialPut
 						));
 					}
 				}
-				else if (!propertyInfo.PropertyType.IsNoClass())
+				// DateOnly and TimeOnly do not count as simple types in IsNoClass. Descending into them would drop
+				// the value without an error.
+				else if (!propertyInfo.PropertyType.IsNoClass() && !_typeConverter.ContainsKey(propertyInfo.PropertyType.GetDataType()))
 				{
 					var propertyElement = GetProperty(jObject, GetJsonPropertyName(propertyInfo));
 					if (!propertyElement.HasValue)

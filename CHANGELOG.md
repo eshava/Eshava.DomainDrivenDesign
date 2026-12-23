@@ -3,6 +3,14 @@
 Notable changes per released version, newest first. Versions before 10.2.13 are not documented here —
 the Git history is the source for those.
 
+## 10.3.4
+
+### Fixed
+
+* **A partial put no longer drops a `DateOnly` or a `TimeOnly`.** Both json converters took the two types for
+  classes and descended into them, so the new value vanished without an error; only `null` arrived. They are
+  read as values now, a time with or without seconds.
+
 ## 10.3.3
 
 ### Security

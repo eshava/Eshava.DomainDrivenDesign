@@ -22,6 +22,8 @@ namespace Eshava.DomainDrivenDesign.Application.PartialPut
 		private const string REMOVEPROPERTY = "remove";
 		private static readonly Type _typeGuid = typeof(Guid);
 		private static readonly Type _typeDateTime = typeof(DateTime);
+		private static readonly Type _typeDateOnly = typeof(DateOnly);
+		private static readonly Type _typeTimeOnly = typeof(TimeOnly);
 		private static readonly Type _partialPutDocumentType = typeof(PartialPutDocument<>);
 
 		internal static DefaultContractResolver DefaultContractResolver { get; } = new();
@@ -265,7 +267,9 @@ namespace Eshava.DomainDrivenDesign.Application.PartialPut
 						));
 					}
 				}
-				else if (!propertyInfo.PropertyType.IsNoClass())
+				// DateOnly and TimeOnly do not count as simple types in IsNoClass. Descending into them would drop
+				// the value without an error.
+				else if (!propertyInfo.PropertyType.IsNoClass() && !IsDateOnlyOrTimeOnly(propertyInfo.PropertyType))
 				{
 					// An object sent as null is a statement, the same one a null on a scalar makes: replace with
 					// nothing. Descending into it would produce a layer without operations, and the intent to
@@ -327,7 +331,27 @@ namespace Eshava.DomainDrivenDesign.Application.PartialPut
 				return (DateTime?)jValue.Value;
 			}
 
+			if (type.GetDataType() == _typeDateOnly)
+			{
+				return jValue.Value is DateTime dateTime
+					? DateOnly.FromDateTime(dateTime)
+					: DateOnly.Parse(jValue.Value.ToString(), CultureInfo.InvariantCulture)
+					;
+			}
+
+			if (type.GetDataType() == _typeTimeOnly)
+			{
+				return TimeOnly.Parse(jValue.Value.ToString(), CultureInfo.InvariantCulture);
+			}
+
 			return Convert.ChangeType(jValue.Value, type.GetDataType(), CultureInfo.InvariantCulture);
+		}
+
+		private static bool IsDateOnlyOrTimeOnly(Type type)
+		{
+			var dataType = type.GetDataType();
+
+			return dataType == _typeDateOnly || dataType == _typeTimeOnly;
 		}
 
 		private static bool IsToken(JToken jToken, string propertyNameToLower)
