@@ -3,6 +3,13 @@
 Notable changes per released version, newest first. Versions before 10.2.13 are not documented here —
 the Git history is the source for those.
 
+## 10.3.5
+
+### Fixed
+
+* **`Eshava.Storm` is raised to 1.1.2**: a mapped read on PostgreSQL takes one connection instead of two, so parallel
+  reads no longer block one another until the connection pool times out. SQL Server is not affected.
+
 ## 10.3.4
 
 ### Fixed

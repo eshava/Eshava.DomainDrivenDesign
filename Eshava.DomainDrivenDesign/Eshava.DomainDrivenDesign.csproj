@@ -28,7 +28,7 @@
 		<PackageReference Include="Eshava.Core" Version="1.0.9" />
 		<PackageReference Include="Eshava.Core.Linq" Version="1.1.8" />
 		<PackageReference Include="Eshava.Core.Validation" Version="1.0.19" />
-		<PackageReference Include="Eshava.Storm" Version="1.1.1" />
+		<PackageReference Include="Eshava.Storm" Version="1.1.2" />
 		<PackageReference Include="Eshava.Storm.Linq" Version="1.1.0" />
 	</ItemGroup>
 
